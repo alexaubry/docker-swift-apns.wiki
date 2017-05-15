@@ -4,4 +4,4 @@ These images are compatible with any environment supporting Docker, including [H
 
 ## Guides
 
-1. [📲-Setting-up-Heroku-for-Swift-APNS](https://github.com/alexaubry/docker-swift-apns/wiki/📲-Setting-up-Heroku-for-Swift-APNS)
+1. [📲 Setting up Heroku for Swift APNS](https://github.com/alexaubry/docker-swift-apns/wiki/📲-Setting-up-Heroku-for-Swift-APNS)
