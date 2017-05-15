@@ -1,5 +1,3 @@
-# 📲 Setting up Heroku for Swift APNS 
-
 In this guide you'll learn how to set up your Heroku app for sending notifications to APNS from a [Vapor](https://github.com/vapor) server in a Docker container.
 
 Recently, Heroku added the ability to deploy apps as Docker images. You can use this system instead of the traditional buildpack-based system for various reasons, mainly for having more control over the environment your server will run on.
