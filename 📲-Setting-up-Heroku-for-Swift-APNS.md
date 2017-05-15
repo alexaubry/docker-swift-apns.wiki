@@ -1,6 +1,6 @@
 In this guide you'll learn how to set up your Heroku app for deploying Swift APNS-based Docker containers.
 
-Recently, Heroku added the ability to deploy apps as Docker images. You need to use this system to deploy apps using the latest APNS HTTP/2 API, as buildpacks won't let you correctly install the required dependencies, which may lead to linking errors (😫).
+Heroku supports deploying apps as Docker images. You need to use this system to deploy apps that send push notifications using the latest APNS HTTP/2 API, as buildpacks won't let you correctly install the required dependencies, which may lead to linker errors (😫).
 
 Docker is a tool that enables any app and its dependencies to be packed into a self-sufficient container that you can build once and deploy anywhere (pretty convenient).
 
@@ -53,13 +53,13 @@ Now that your Mac is set up, you'll need to configure your Vapor project for the
 
 According to [Heroku's docs](https://devcenter.heroku.com/articles/container-registry-and-runtime), any server ran into the Container runtime must listen for HTTP traffic at `$PORT`, which is set by Heroku.
 
-As you may know, Vapor uses the `Config/servers.json` file to read the port it should listen to.
-
-Open this file and make sure the "port" setting of the "default" server is set to:
+As you may know, Vapor uses the `Config/servers.json` file to determine the port it should listen to. Open this file and make sure the "port" setting of the "default" server is set to:
 
 ```
 "port": "$PORT:8080"
 ```
+
+This will make Vapor use the `$PORT` environment variable and fallback to 8080 if that variable is not set (which should be the case on your local machine).
 
 Your `Config/servers.json` should look similar to this:
 
@@ -73,7 +73,7 @@ Your `Config/servers.json` should look similar to this:
 }
 ```
 
-Vapor is now configured for the Heroku container runtime! It will keep using the 8080 port on your Mac, and will use `$PORT` on Heroku.
+Vapor is now configured for the Heroku container runtime! It will keep using the 8080 port on your Mac, and use `$PORT` on Heroku.
 
 ### 2- Creating the required files
 
@@ -97,11 +97,11 @@ As mentioned earlier, two files are used by Docker to build your container: the 
 
 ### 1- Dockerfile
 
-The `Dockerfile` is the "build manifest" of your container. This is where you'll set up your file system, install dependencies, compile your server. It's like a buildpack, except you have full control of the machine (you're root when building your container).
+The `Dockerfile` is the "build manifest" of your container. This is where you'll set up your file system, install dependencies, compile your server, etc... It's like a buildpack, except you have full control of the file system (you're root when building your container).
 
 Let's write a `Dockerfile` for your Vapor server!
 
-The first step is to decide which base image (OS) to use. Choose the image tag corresponding to the Swift version you need to use in [this list](https://github.com/alexaubry/docker-swift-apns#images).
+The first step is to decide which Swift APNS for Docker version to build your server image on. Choose the image tag corresponding to the Swift version you need to use in [this list](https://github.com/alexaubry/docker-swift-apns#images).
 
 Now that you've chosen the base image, add it to the `Dockerfile`:
 
@@ -131,7 +131,7 @@ ENV PATH /app/.build/release:$PATH
 As Heroku won't run the container with root privileges, you'll need to make the /app folder accessible to non-root users: 
 
 ```
-RUN chmod -R a+w /app && chmod -R 777 /app
+RUN chmod -R a+rwx /app
 ```
 
 Then, create a non-root user:
@@ -184,17 +184,9 @@ web:
     PORT: 8080
   ports:
     - '8080:8080'
-shell:
-  build: .
-  command: bash
-  working_dir: /app/
-  environment:
-    PORT: 8080
-  ports:
-    - '8080:8080'
 ```
 
-The web object corresponds to a web dyno in Heroku. The shell object corresponds to the one-off dyno that is ran when you call `heroku run bash`.
+The web object corresponds to a web dyno in Heroku.
 
 💪 You're now one step closer to deploying Vapor in the Heroku Container Runtime!
 
@@ -216,7 +208,9 @@ This will follow the instructions in the `Dockerfile` and build your Swift serve
 
 ## Going further
 
-You can read all the articles/documentation that helped creating this tutorial:
+To learn how to send push notifications using Vapor APNS, take a read at its [documentation](https://github.com/matthijs2704/vapor-apns/wiki).
+
+You can also read all the articles/documentation that helped creating this tutorial:
 
 - [Container Registry and Runtime](https://devcenter.heroku.com/articles/container-registry-and-runtime)
 - [Docker builder](https://docs.docker.com/engine/reference/builder/)
